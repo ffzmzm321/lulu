@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Do you love FuLULU?</title>
+    <!-- 引入 Tailwind CSS 以便快速构建响应式布局 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入可爱的圆润中文字体与英文字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        /* 全局字体与背景渐变设置 */
+        body {
+            font-family: 'Nunito', 'ZCOOL KuaiLe', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffe4ec 0%, #ffc2d4 50%, #ff8fab 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* 卡片柔和阴影与毛玻璃效果 */
+        .game-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(233, 30, 99, 0.18), 0 0 0 4px rgba(255, 255, 255, 0.6);
+        }
+
+        /* 按钮动画与过渡 */
+        #yes-btn {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.35);
+        }
+
+        #yes-btn:hover {
+            filter: brightness(1.06);
+            transform: scale(1.05);
+        }
+
+        #yes-btn:active {
+            transform: scale(0.95);
+        }
+
+        #no-btn {
+            transition: left 0.22s ease-out, top 0.22s ease-out, background-color 0.2s, transform 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 漂浮小爱心背景装饰 */
+        .bg-heart {
+            position: fixed;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* 庆祝时的文字弹出动画 */
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.12);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .celebrate-text {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 礼花爱心画布 */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 relative select-none">
+
+    <!-- 背景漂浮爱心容器 -->
+    <div id="bg-hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- 庆祝爱心彩带画布 -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 主游戏卡片 -->
+    <main id="card" class="game-card relative z-10 w-full max-w-md rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[360px] sm:min-h-[400px]">
+        <!-- 顶部可爱图标 -->
+        <div id="emoji-badge" class="text-6xl sm:text-7xl mb-4 transition-transform duration-300">
+            👑
+        </div>
+
+        <!-- 主问题文字 -->
+        <h1 id="question" class="text-2xl sm:text-3xl font-extrabold tracking-wide leading-snug mb-8 transition-colors duration-300" style="color: #C2185B;">
+            你认为付付是噜噜大王吗?
+        </h1>
+
+        <!-- 按钮区域 -->
+        <div id="buttons-area" class="w-full flex items-center justify-center gap-4 sm:gap-6 min-h-[80px] relative">
+            <!-- “必须的”按钮 -->
+            <button id="yes-btn"
+                class="font-bold rounded-full px-7 py-3 text-lg sm:text-xl cursor-pointer z-20 whitespace-nowrap"
+                style="background-color: #E91E63; color: #FFFFFF;">
+                必须的
+            </button>
+
+            <!-- “不是”按钮 -->
+            <button id="no-btn"
+                class="font-bold rounded-full px-6 py-3 text-lg sm:text-xl cursor-pointer z-30 whitespace-nowrap border-2 border-gray-200"
+                style="background-color: #F5F5F5; color: #333333;">
+                不是
+            </button>
+        </div>
+
+        <!-- 底部趣味小提示（逃跑次数多了会显示） -->
+        <p id="hint-text" class="mt-6 text-sm text-pink-400 font-semibold h-5 transition-opacity duration-300 opacity-0">
+            别点了，点不到的～
+        </p>
+    </main>
+
+    <script>
+        // 获取 DOM 元素
+        const questionEl = document.getElementById('question');
+        const emojiBadge = document.getElementById('emoji-badge');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const buttonsArea = document.getElementById('buttons-area');
+        const hintText = document.getElementById('hint-text');
+        const bgHeartsContainer = document.getElementById('bg-hearts-container');
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 游戏状态变量
+        let dodgeCount = 0;
+        let currentFontSize = 20;
+        let currentPadX = 28;
+        let currentPadY = 12;
+        let isAccepted = false;
+
+        // 俏皮提示文案
+        const hints = [
+            "嘿嘿，没点到～",
+            "再试试看呀？😝",
+            "噜噜大王不允许你点不是！",
+            "“必须的”已经越来越大咯～",
+            "快点那个最大的按钮吧！💗"
+        ];
+
+        // 颜色变化方案（呼应你 Python 代码中的黄/白字 + 亮粉背景效果）
+        const yesColorThemes = [
+            { bg: '#FF4081', color: '#FFFFFF' },
+            { bg: '#FF4081', color: '#FFF59D' },
+            { bg: '#F50057', color: '#FFFFFF' },
+            { bg: '#FF1744', color: '#FFFF00' },
+            { bg: '#E91E63', color: '#FFFFFF' }
+        ];
+
+        /**
+         * 创建背景漂浮的浅色爱心装饰
+         */
+        function createBackgroundHearts() {
+            const symbols = ['❤', '💕', '💖', '💗', '💓'];
+            for (let i = 0; i < 16; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'bg-heart';
+                heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                heart.style.animationDuration = (Math.random() * 8 + 7) + 's';
+                heart.style.animationDelay = (Math.random() * 8) + 's';
+                bgHeartsContainer.appendChild(heart);
+            }
+        }
+
+        /**
+         * 让“不是”按钮随机躲避到屏幕安全范围内，同时放大并变色“必须的”按钮
+         */
+        function dodgeNoButton(event) {
+            if (isAccepted) return;
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            dodgeCount++;
+
+            // 第一次躲避时将按钮切换为固定定位，以便在整个可视区域内自由乱跑
+            if (noBtn.style.position !== 'fixed') {
+                noBtn.style.position = 'fixed';
+            }
+
+            // 计算可视窗口边界（留出充足边距，避免跑出屏幕外）
+            const btnRect = noBtn.getBoundingClientRect();
+            const margin = 20;
+            const maxX = Math.max(margin, window.innerWidth - btnRect.width - margin);
+            const maxY = Math.max(margin, window.innerHeight - btnRect.height - margin);
+
+            const randomX = Math.floor(Math.random() * (maxX - margin + 1)) + margin;
+            const randomY = Math.floor(Math.random() * (maxY - margin + 1)) + margin;
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+
+            // 逐步放大“必须的”按钮（限制最大值以保持美观与可点击性）
+            currentFontSize = Math.min(currentFontSize + 4, 52);
+            currentPadX = Math.min(currentPadX + 6, 64);
+            currentPadY = Math.min(currentPadY + 3, 28);
+
+            const theme = yesColorThemes[dodgeCount % yesColorThemes.length];
+            yesBtn.style.fontSize = `${currentFontSize}px`;
+            yesBtn.style.padding = `${currentPadY}px ${currentPadX}px`;
+            yesBtn.style.backgroundColor = theme.bg;
+            yesBtn.style.color = theme.color;
+
+            // 更新趣味提示文字
+            const hintIndex = Math.min(dodgeCount - 1, hints.length - 1);
+            hintText.textContent = hints[hintIndex];
+            hintText.style.opacity = '1';
+
+            // 顶部表情稍微抖动一下增加趣味感
+            emojiBadge.style.transform = `scale(1.15) rotate(${dodgeCount % 2 === 0 ? 8 : -8}deg)`;
+            setTimeout(() => {
+                if (!isAccepted) emojiBadge.style.transform = 'scale(1) rotate(0deg)';
+            }, 220);
+        }
+
+        // 同时绑定桌面端悬停与移动端触摸/点击事件，确保全设备都点不到“不是”
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        /**
+         * 点击“必须的”按钮后的庆祝逻辑
+         */
+        function handleAccept() {
+            if (isAccepted) return;
+            isAccepted = true;
+
+            // 隐藏两个按钮与提示文字
+            buttonsArea.style.display = 'none';
+            noBtn.style.display = 'none';
+            hintText.style.display = 'none';
+
+            // 更新主文字为亮红/深红的“我就知道 ❤”
+            emojiBadge.textContent = '🥰';
+            emojiBadge.classList.add('celebrate-text');
+
+            questionEl.textContent = '我就知道 ❤';
+            questionEl.style.color = '#D32F2F';
+            questionEl.classList.remove('mb-8');
+            questionEl.classList.add('text-4xl', 'sm:text-5xl', 'celebrate-text');
+
+            // 触发全屏爱心彩带庆祝动画
+            startHeartConfetti();
+        }
+
+        yesBtn.addEventListener('click', handleAccept);
+
+        // ================= 爱心礼花动画系统 =================
+        let particles = [];
+        let animationId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class HeartParticle {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(isBurst = false) {
+                if (isBurst) {
+                    this.x = canvas.width / 2 + (Math.random() - 0.5) * 80;
+                    this.y = canvas.height / 2 + (Math.random() - 0.5) * 40;
+                    this.vx = (Math.random() - 0.5) * 14;
+                    this.vy = -Math.random() * 14 - 4;
+                } else {
+                    this.x = Math.random() * canvas.width;
+                    this.y = -30;
+                    this.vx = (Math.random() - 0.5) * 3;
+                    this.vy = Math.random() * 3 + 2;
+                }
+                this.size = Math.random() * 18 + 12;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 6;
+                this.gravity = 0.22;
+                this.opacity = 1;
+                const colors = ['#E91E63', '#FF4081', '#D32F2F', '#FF1744', '#FF80AB', '#FFB74D'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height + 40) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('❤', 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p) => {
+                p.update();
+                p.draw();
+            });
+            animationId = requestAnimationFrame(animateConfetti);
+        }
+
+        function startHeartConfetti() {
+            resizeCanvas();
+            particles = [];
+            for (let i = 0; i < 65; i++) {
+                particles.push(new HeartParticle());
+            }
+            if (!animationId) {
+                animateConfetti();
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function () {
+            resizeCanvas();
+            createBackgroundHearts();
+        };
+    </script>
+</body>
+</html>
